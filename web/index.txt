@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="theme-color" content="#191919">
+<link rel="icon" type="image/x-icon" href="logo_eagle-_2_.ico">
+    <meta charset="UTF-8">
+    <title>WOYSKA-ME.NEKTO CONTROL</title>
+    <script type="text/javascript" src="/eel.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        html { color-scheme: dark; }
+        :root {
+            --bg-window: #252525; --bg-sidebar: #191919; --bg-menu-holder: #1F1F1F;
+            --bg-main-area: #1D1D1C; --bg-top-block: #141313; --bg-col: #0D0D0D;
+            --console-bg: #000000;
+            --red-grad: linear-gradient(135deg, #9F0000 0%, #390000 100%);
+            --bg-shapes-grad: linear-gradient(135deg, #870000 0%, #6D0000 50%, #380000 100%);
+            --red-glow: 0 0 15px rgba(159, 0, 0, 0.6); --neon-pulse: rgba(159, 0, 0, 0.8);
+            --text-neon-red: 0 0 8px rgba(255, 51, 51, 0.6);
+            --btn-normal: #1D1D1D; --btn-active: #580000; --btn-menu: rgba(33, 33, 33, 0.64);
+            --text-dim: #cccccc; --text-bright: #e0e0e0; --text-red: #ff3333;
+            --font-ui: 'Syncopate', sans-serif; --font-term: 'Courier Prime', monospace;
+        }
+
+        @keyframes bootUp { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes pulse-neon { 0% { box-shadow: 0 0 5px var(--neon-pulse); } 50% { box-shadow: 0 0 20px var(--neon-pulse), 0 0 30px #ff0000; } 100% { box-shadow: 0 0 5px var(--neon-pulse); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes scaleUpSoft { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes green-pulse {
+            0% { box-shadow: 0 0 5px rgba(0, 255, 0, 0.3); border-color: #00aa00; }
+            50% { box-shadow: 0 0 20px rgba(0, 255, 0, 0.8), inset 0 0 10px rgba(0, 255, 0, 0.5); border-color: #00ff00; }
+            100% { box-shadow: 0 0 5px rgba(0, 255, 0, 0.3); border-color: #00aa00; }
+        }
+
+        .anim-left { animation: slideInLeft 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .anim-right { animation: slideInRight 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .anim-center { animation: scaleUpSoft 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .anim-fade { animation: fadeIn 0.5s ease-out forwards; }
+
+        body { margin: 0; padding: clamp(8px, 1vmin, 20px); background-color: #252525; background-image: radial-gradient(circle at 100% 0%, rgba(159, 0, 0, 0.15) 0%, transparent 40%), radial-gradient(circle at 0% 100%, rgba(159, 0, 0, 0.15) 0%, transparent 40%); color: var(--text-dim); font-family: var(--font-ui); display: flex; height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden; user-select: none; gap: clamp(8px, 1.2vmin, 20px); }
+        .sidebar, .main-area { animation: bootUp 0.8s ease-out forwards; }
+        
+        ::-webkit-scrollbar { display: none; } 
+
+        .sidebar { width: clamp(260px, 18vw, 300px); min-width: clamp(260px, 18vw, 300px); background-color: var(--bg-sidebar); border-radius: 17px; display: flex; flex-direction: column; align-items: center; padding: clamp(12px, 1vw, 18px) clamp(8px, 0.6vw, 12px); box-shadow: 5px 0 15px rgba(0,0,0,0.5); overflow: visible; box-sizing: border-box; position: relative; }
+        #info_btn { position: absolute; top: clamp(8px, 1vh, 14px); right: clamp(6px, 0.6vw, 12px); z-index: 25; }
+        
+        .top-icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #555; background: #121212; color: #e0e0e0; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0.9; transition: 0.2s; display: flex; align-items: center; justify-content: center; padding: 0; }
+        .top-icon-btn:hover { opacity: 1; transform: scale(1.06); border-color: #ff3333; box-shadow: 0 0 10px rgba(255, 51, 51, 0.35); }
+        #mute_btn.top-icon-btn { width: 26px; height: 26px; font-size: 12px; border-width: 1px; }
+        #mute_btn.top-icon-btn:hover { transform: scale(1.05); }
+        
+        .logo-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1vw, 15px); margin-bottom: clamp(10px, 1vw, 15px); }
+        .logo-box img { width: clamp(140px, 10vw, 170px); filter: drop-shadow(0 0 5px rgba(255,255,255,0.1)); transition: 0.4s ease; }
+        .logo-box img:hover { filter: drop-shadow(0 0 20px rgba(255,255,255,0.5)); transform: scale(1.05); }
+
+        .menu-holder { width: 100%; background-color: var(--bg-menu-holder); border: 2px solid #121212; border-radius: 10px; padding-bottom: clamp(6px, 0.5vw, 10px); margin-bottom: clamp(10px, 1vw, 15px); display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .menu-header { width: 100%; height: clamp(40px, 3vw, 50px); background-color: #1F1F1F; border-top: 3px solid #121212; display: flex; justify-content: center; align-items: center; font-size: clamp(12px, 1vw, 14px); font-weight: 700; letter-spacing: 1px; border-radius: 8px 8px 0 0; margin-bottom: clamp(6px, 0.5vw, 10px); color: var(--text-bright); }
+        .category-title { width: 90%; background: var(--red-grad); padding: clamp(6px, 0.5vw, 10px) 0; text-align: center; font-size: clamp(10px, 0.8vw, 12px); font-weight: 700; font-family: var(--font-ui); letter-spacing: 2px; border-radius: 4px; margin: 4px 0; box-shadow: var(--red-glow); color: #fff; text-shadow: 0 0 5px rgba(255, 255, 255, 0.3); }
+        .btn-group-bg { width: 90%; background: linear-gradient(180deg, #2B2B2B 0%, #242424 100%); border-radius: 5px; padding: 4px; display: flex; flex-direction: column; gap: 4px; margin-bottom: clamp(8px, 0.8vw, 12px); }
+        .side-btn { background-color: var(--btn-menu); border: 1px solid transparent; color: var(--text-bright); font-family: var(--font-ui); font-size: clamp(9px, 0.7vw, 11px); font-weight: 700; padding: clamp(5px, 0.4vw, 8px); border-radius: 23px; cursor: pointer; text-align: left; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); position: relative; overflow: hidden; }
+        .side-btn:hover { background-color: #333; transform: translateX(5px); }
+        .side-btn:active { transform: scale(0.97); }
+        .side-btn.active { background-color: var(--btn-active); border-color: #ff3333; box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 10px rgba(159,0,0,0.5); color: #fff; transform: translateX(5px); }
+
+        .main-area { flex: 1 1 0; min-width: 0; min-height: 0; background-color: #1d1d1c; border-radius: 6px; display: flex; flex-direction: column; box-shadow: inset 0 0 20px rgba(0,0,0,0.8); overflow: hidden; position: relative; animation-delay: 0.1s; }
+        .top-marquee { width: 100%; background: #111; padding: clamp(8px, 0.6vw, 12px) 0; text-align: center; font-family: var(--font-term); font-size: clamp(12px, 0.9vw, 14px); color: #777; border-bottom: 1px solid #333; z-index: 2; }
+        .bg-shapes { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .shape { position: absolute; background: var(--bg-shapes-grad); opacity: 0.8; }
+        .shape-tr { top: -20px; right: -20px; width: 400px; height: 350px; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+        .shape-bl { bottom: -20px; left: -20px; width: 250px; height: 300px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+
+        .zones-wrapper { flex: 1; display: flex; flex-direction: column; position: relative; z-index: 1; overflow: hidden; min-height: 0; }
+        
+        .settings-zone { background-color: rgba(15, 15, 15, 0.98); padding: clamp(8px, 1vmin, 22px); padding-top: clamp(30px, 2.6vh, 44px); border-radius: 5px; display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: clamp(6px, 1vmin, 20px); border: 1px solid rgba(255,0,0,0.1); 
+            position: absolute; top: clamp(8px, 1vmin, 22px); left: clamp(8px, 1vmin, 22px); right: clamp(8px, 1vmin, 22px); bottom: clamp(8px, 1vmin, 22px);
+            transition: opacity 0.4s ease, transform 0.4s ease; min-height: 0; box-sizing: border-box; }
+        .settings-top-corner { position: absolute; top: clamp(1px, 0.25vh, 4px); left: clamp(10px, 1vmin, 18px); display: flex; flex-direction: row; gap: 0; z-index: 6; align-items: flex-start; justify-content: center; }
+            
+        .target-col { width: clamp(140px, 12vmin + 4vw, 240px); min-width: 0; flex: 0 1 auto; background-color: rgba(13, 13, 13, 0.9); border-radius: 10px; padding: clamp(8px, 0.9vmin, 16px) clamp(10px, 1.1vmin, 14px); display: flex; flex-direction: column; border: 1px solid #222; min-height: 0; align-self: stretch; overflow: visible; }
+        .target-col-fixed { flex-shrink: 0; padding: 0 clamp(2px, 0.4vmin, 6px); box-sizing: border-box; }
+        .target-col-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; padding: 0 clamp(2px, 0.4vmin, 6px); box-sizing: border-box; }
+        .target-col-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+        .col-title { text-align: center; font-size: clamp(11px, 0.85vmin + 0.35rem, 17px); font-weight: 700; margin-bottom: clamp(6px, 0.8vmin, 14px); border-bottom: 2px solid #333; padding-bottom: 4px; color: var(--text-bright); }
+        .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(4px, 0.6vmin, 6px); margin-bottom: clamp(8px, 1vmin, 18px); }
+        .opt-grid-vert { display: flex; flex-direction: column; gap: clamp(4px, 0.6vmin, 6px); }
+        .opt-btn { background-color: var(--btn-normal); color: var(--text-dim); font-family: var(--font-ui); font-size: clamp(10px, 0.75vmin + 0.3rem, 15px); font-weight: 700; border: 1px solid #222; border-radius: 7px; padding: clamp(5px, 0.55vmin, 10px) clamp(2px, 0.5vmin, 6px); margin: 3px 2px; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, background-color 0.2s ease; text-align: center; word-break: break-word; line-height: 1.2; box-sizing: border-box; max-width: 100%; }
+        .opt-btn:hover { border-color: #ff3333; box-shadow: inset 0 0 12px rgba(255, 51, 51, 0.5), 0 0 10px rgba(255, 51, 51, 0.35); color: #fff; }
+        .opt-btn.active { background-color: var(--btn-active); border-color: #ff3333; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); color: #fff; transform: scale(1); }
+        .opt-btn.ne-hidden { display: none !important; }
+        .role-block-hidden, .age-block-hidden { display: none !important; }
+        .chat-only-block { margin-bottom: 4px; }
+        .topic-btn-stack { gap: 8px !important; margin-bottom: 14px; }
+        .col-title.gender-section-title { margin-top: 6px; }
+        .opt-grid.gender-pair-only { grid-template-columns: repeat(3, 1fr); }
+        .opt-grid.gender-pair-only .btn-g-m { grid-column: 1; }
+        .opt-grid.gender-pair-only .btn-g-f { grid-column: 3; }
+
+        .center-col { flex: 1.5 1 0; min-width: 0; max-width: 100%; background-color: rgba(10, 10, 10, 0.9); border-radius: 10px; padding: clamp(8px, 1vmin, 18px) clamp(8px, 1.2vmin, 22px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 1px solid #222; overflow-y: auto; overflow-x: hidden; min-height: 0; scrollbar-width: none; -ms-overflow-style: none; }
+        .center-col::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+        .status-display { display: flex; align-items: flex-start; justify-content: center; gap: clamp(6px, 1.5vmin, 24px); margin-bottom: clamp(8px, 1vmin, 18px); width: 100%; max-width: 100%; margin-top: clamp(6px, 0.8vmin, 12px); flex-wrap: nowrap; min-width: 0; }
+        .avatar-wrap { display: flex; flex-direction: column; align-items: center; position: relative; }
+        .avatar-num { font-size: clamp(14px, 1vw, 18px); font-weight: bold; margin-bottom: 5px; color: var(--text-dim); }
+        
+        .avatar-circle { width: clamp(45px, 3.5vw, 70px); height: clamp(45px, 3.5vw, 70px); border-radius: 50%; background-color: #111; border: clamp(2px, 0.2vw, 3px) solid #580000; display: flex; justify-content: center; align-items: center; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.5); transition: all 0.3s; margin-bottom: 5px; position: relative;}
+        
+        .avatar-circle img { width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(0.5); transition: 0.5s ease; }
+        .avatar-circle.connected img { filter: blur(0px) brightness(1); }
+        .avatar-circle.connected-pulse { animation: green-pulse 2s infinite; border-color: #00FF00; }
+        
+        .ind-status { font-family: var(--font-ui); font-size: 10px; font-weight: bold; text-align: center; width: 100%; }
+        .typing-ind { color: #888; font-size: 9px; margin-top: 3px; font-family: sans-serif; opacity: 0; transition: 0.3s; height: 12px; }
+
+        /* ИНДИВИДУАЛЬНЫЕ КНОПКИ */
+        .ind-controls { display: flex; justify-content: center; gap: 8px; margin-top: 6px; width: 100%; }
+        .ind-btn {
+            background-color: #1a1a1a; border: 1px solid #333; color: #fff;
+            padding: 4px 12px; border-radius: 4px; cursor: pointer; transition: 0.3s;
+            font-size: 14px; flex: 1; text-align: center; font-family: var(--font-ui);
+        }
+        .ind-btn:hover {
+            border-color: #ff3333; box-shadow: 0 0 10px rgba(255, 51, 51, 0.6);
+            background-color: #330000;
+        }
+
+        .status-text { font-family: var(--font-ui); font-size: clamp(11px, 1.1vmin + 0.4rem, 22px); font-weight: 700; color: #ff0000; text-shadow: 0 0 10px #ff0000; text-transform: uppercase; transition: 0.3s; text-align: center; max-width: 100%; padding: 0 4px; line-height: 1.15; word-break: break-word; align-self: center; margin-top: clamp(8px, 1.5vmin, 25px); }
+
+        .action-btn { background: var(--red-grad); border: 2px solid #ff0000; color: white; font-family: var(--font-ui); font-size: clamp(10px, 0.95vmin + 0.35rem, 18px); font-weight: 700; padding: clamp(8px, 0.8vmin, 15px) clamp(10px, 1.5vmin, 40px); border-radius: 7px; cursor: pointer; transition: all 0.3s; box-shadow: var(--red-glow); margin-bottom: clamp(8px, 1vmin, 18px); width: 100%; max-width: min(100%, clamp(260px, 42vmin, 380px)); box-sizing: border-box; line-height: 1.2; hyphens: auto; }
+        .action-btn:hover { animation: pulse-neon 1s infinite; transform: scale(1.02); }
+        .action-btn:active { transform: scale(0.95); box-shadow: none; }
+
+        /* Контейнер кнопок "START/ОСТАНОВИТЬ/СКИПНУТЬ ОБА" */
+        .main-actions-row {
+            display: flex; gap: 10px; width: 100%; justify-content: center;
+            max-width: min(100%, clamp(260px, 42vmin, 380px)); margin-bottom: clamp(8px, 1vmin, 18px);
+        }
+        .main-actions-row .action-btn { margin-bottom: 0; width: 100%; flex: 1; padding-left: 10px; padding-right: 10px; font-size: clamp(9px, 0.9vmin + 0.25rem, 18px); }
+
+        .input-block { width: 100%; max-width: min(100%, clamp(260px, 42vmin, 380px)); background-color: #0A0A0A; border: 1px solid #222; border-radius: 5px; padding: clamp(8px, 0.6vw, 12px) clamp(12px, 1vw, 18px); display: flex; flex-direction: column; gap: 6px; margin-bottom: clamp(8px, 0.6vw, 12px); box-sizing: border-box; }
+        .input-label { font-size: clamp(10px, 0.75vw, 12px); font-weight: bold; text-align: center; color: var(--text-bright); }
+
+        .vc-row { display: flex; justify-content: center; gap: 6px; }
+        .custom-select-wrapper { position: relative; width: 100%; font-family: var(--font-ui); font-size: clamp(8px, 0.6vw, 11px); font-weight: 700; }
+        .custom-select { background-color: #111; border: 1px solid #333; color: var(--text-dim); padding: clamp(6px, 0.5vw, 10px); border-radius: 3px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .custom-select::after { content: '▼'; font-size: clamp(7px, 0.5vw, 9px); color: var(--text-red); transition: 0.3s; }
+        .custom-select.open::after { transform: rotate(180deg); }
+        .custom-options { position: absolute; top: 100%; left: 0; right: 0; background-color: #111; border: 1px solid #ff3333; border-top: none; max-height: 0; overflow: hidden; transition: 0.3s; z-index: 100; }
+        .custom-select.open + .custom-options { max-height: 180px; overflow-y: auto; }
+        .custom-option { padding: clamp(6px, 0.5vw, 10px); cursor: pointer; border-bottom: 1px solid #222; }
+        .custom-option:hover { background-color: #580000; color: #fff; }
+
+        .chat-zone { flex-direction: column; background-color: rgba(15, 15, 15, 0.98); border-radius: 5px; border: 1px solid rgba(255,0,0,0.1); overflow: hidden; max-width: 1300px; margin: 0 auto; width: 100%; min-height: 0; box-sizing: border-box;
+            position: absolute; top: clamp(8px, 1vmin, 22px); left: clamp(8px, 1vmin, 22px); right: clamp(8px, 1vmin, 22px); bottom: clamp(8px, 1vmin, 22px);
+            display: flex; transition: opacity 0.4s ease, transform 0.4s ease; }
+            
+        .zone-active { opacity: 1 !important; pointer-events: auto !important; transform: scale(1) translateY(0); z-index: 10; }
+        .zone-hidden { opacity: 0 !important; pointer-events: none !important; transform: scale(0.95) translateY(10px); z-index: -1; }
+
+        .chat-header { font-size: clamp(20px, 1.6vw, 24px); font-weight: bold; color: #ff3333; text-shadow: var(--text-neon-red); padding: clamp(12px, 1vw, 18px) clamp(20px, 1.5vw, 25px); border-bottom: 2px solid #8B0000; letter-spacing: 2px; display:flex; justify-content: space-between; align-items: center; }
+        .chat-badges-container { display: flex; justify-content: space-between; padding: 8px clamp(20px, 1.5vw, 25px); background: #0D0D0D; border-bottom: 2px solid #222; box-shadow: 0 5px 15px rgba(0,0,0,0.6); z-index: 10; position: relative; }
+        .user-badge { font-family: var(--font-ui); font-size: clamp(10px, 0.8vw, 12px); font-weight: bold; padding: 4px 10px; border-radius: 4px; border: 1px solid; }
+        .user-badge.u1 { border-color: #ff3333; color: #ff3333; text-shadow: 0 0 5px rgba(255,51,51,0.5); }
+        .user-badge.u2 { border-color: #ff3333; color: #ff3333; }
+        .chat-messages { flex: 1; padding: 20px clamp(15px, 1.2vw, 25px); overflow-y: auto; display: flex; flex-direction: column; gap: clamp(12px, 1vw, 18px); position: relative; z-index: 1; display: block;}
+        .msg-row { display: flex; align-items: flex-end; gap: clamp(10px, 1vw, 15px); animation: fadeIn 0.3s forwards; width: 100%; margin-bottom:15px; }
+        .msg-row.left { flex-direction: row; justify-content: flex-start; }
+        .msg-row.right { flex-direction: row-reverse; justify-content: flex-start; }
+        .msg-avatar { width: clamp(30px, 2vw, 45px); height: clamp(30px, 2vw, 45px); border-radius: 50%; border: 2px solid #580000; object-fit: cover; background-color: #111; flex-shrink: 0; }
+        .msg-box { max-width: 70%; padding: clamp(8px, 0.8vw, 12px) clamp(12px, 1vw, 18px); border-radius: 8px; font-family: var(--font-ui); font-size: clamp(12px, 0.9vw, 15px); color: #fff; line-height: 1.4; word-wrap: break-word; }
+        .msg-row.left .msg-box { background-color: rgba(30, 30, 30, 0.85); border-left: 3px solid #ff3333; }
+        .msg-row.right .msg-box { background-color: rgba(30, 10, 10, 0.85); border-right: 3px solid #b30000; }
+        .msg-row.admin .msg-box { background-color: rgba(80, 0, 0, 0.85); border: 1px solid #ff0000; color: #ff3333; text-shadow: var(--text-neon-red); text-align: left; }
+        .msg-row.admin .msg-avatar { border-color: #ff0000; box-shadow: var(--red-glow); }
+
+        .chat-direct-panel { background: rgba(5,5,5,0.9); padding: 12px clamp(12px, 2vmin, 22px); border-top: 1px solid #333; display: flex; flex-direction: column; gap: 8px; align-items: stretch; position: relative; z-index: 10; overflow: visible; }
+        .macro-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 2px; overflow: visible; }
+        .macro-btn { background: #171717; border: 1px solid #444; color: #cfd8e0; font-family: var(--font-ui); font-size: 11px; padding: 6px 12px; border-radius: 18px; cursor: pointer; transition: 0.2s; margin: 2px; max-width: 100%; box-sizing: border-box; }
+        .macro-btn:hover { border-color: #ff3333; color: #fff; box-shadow: 0 0 8px rgba(255, 51, 51, 0.45); }
+        .direct-row { display: flex; gap: 10px; align-items: center; }
+        .direct-input { flex: 1; background: #111; border: 1px solid #444; color: #fff; padding: 10px; font-family: var(--font-ui); font-size: 13px; border-radius: 5px; outline: none; transition: 0.3s; }
+        .direct-input:focus { border-color: #ff3333; box-shadow: 0 0 10px rgba(255, 51, 51, 0.3); }
+        .btn-direct { background: #222; color: #fff; border: 1px solid #555; padding: 10px 15px; font-family: var(--font-ui); font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.2s; white-space: nowrap; }
+        .btn-direct:hover { background: #580000; color: #fff; border-color: #ff3333; box-shadow: 0 0 10px rgba(255, 51, 51, 0.5); }
+        .chat-footer { background-color: rgba(10, 10, 10, 0.9); padding: clamp(12px, 1vw, 18px) clamp(20px, 1.5vw, 25px); border-top: 1px solid #222; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 10; }
+        
+        .chat-btn-group { display: flex; gap: 15px; }
+        .btn-next { background: #005800; color: #fff; font-family: var(--font-ui); font-weight: bold; font-size: clamp(12px, 1vw, 15px); padding: 10px 20px; border: 1px solid #00ff00; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .btn-next:hover { background: #008b00; box-shadow: 0 0 15px rgba(0,255,0,0.5); transform: scale(1.05); }
+        
+        .btn-end-chat { background: #580000; color: #fff; font-family: var(--font-ui); font-weight: bold; font-size: clamp(12px, 1vw, 15px); padding: 10px 20px; border: 1px solid #ff0000; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .btn-end-chat:hover { background: #8B0000; box-shadow: 0 0 15px rgba(255,0,0,0.5); transform: scale(1.05); }
+        
+        .btn-save { background: #222; color: #aaa; font-family: var(--font-ui); font-weight: bold; font-size: clamp(10px, 0.8vw, 12px); padding: 10px 15px; border: 1px solid #444; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .btn-save:hover { background: #444; color: #fff; border-color: #ff3333; }
+
+        .chat-footer-configs { text-align: right; font-size: clamp(11px, 0.8vw, 13px); font-weight: bold; color: var(--text-bright); line-height: 1.6; }
+        .chat-footer-configs span { color: #888; }
+
+        .console-container { height: clamp(22vh, 25vh, 30vh); display: flex; flex-direction: column; z-index: 1; position: relative; box-shadow: 0 -5px 20px rgba(0,0,0,0.5); overflow: hidden; }
+        .console-container::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%); background-size: 100% 4px; z-index: 10; pointer-events: none; }
+        .console-header { background-color: var(--bg-top-block); padding: clamp(6px, 0.5vh, 10px) clamp(12px, 1vw, 20px); font-family: var(--font-term); font-size: clamp(16px, 1.3vw, 22px); color: #fff; border-bottom: 2px solid #8B0000; letter-spacing: 1px; position: relative; z-index: 2; }
+        .console-header span { color: #ff3333; }
+        .console-area { flex: 1; background-color: var(--console-bg); padding: clamp(10px, 0.8vw, 18px); font-family: var(--font-term); font-size: clamp(13px, 1vw, 16px); color: var(--text-red); text-shadow: var(--text-neon-red); overflow-y: auto; position: relative; z-index: 2; }
+        .log-line { margin-bottom: 5px; opacity: 0; animation: fadeLog 0.3s forwards; }
+        @keyframes fadeLog { to { opacity: 1; } }
+        .prompt { font-weight: bold; margin-right: 10px; }
+
+        .center-col.mode-chat { justify-content: center; gap: 2vh; }
+        .center-col.mode-chat .status-display { margin-bottom: 25px; gap: 4vw; }
+        .center-col.mode-chat .avatar-circle { width: clamp(80px, 7vw, 130px); height: clamp(80px, 7vw, 130px); border-width: clamp(3px, 0.3vw, 5px); }
+        .center-col.mode-chat .avatar-placeholder { font-size: clamp(40px, 3.5vw, 70px); }
+        .center-col.mode-chat .avatar-num { font-size: clamp(20px, 1.5vw, 28px); }
+        .center-col.mode-chat .status-text { font-size: clamp(24px, 2.5vw, 40px); }
+
+        .center-col.mode-vc { justify-content: center; gap: 1vh; }
+        .center-col.mode-vc .status-display { margin-bottom: 15px; gap: 2vw; }
+        .center-col.mode-vc .avatar-circle { width: clamp(60px, 5vw, 90px); height: clamp(60px, 5vw, 90px); }
+        .center-col.mode-vc .status-text { font-size: clamp(18px, 1.8vw, 28px); }
+        .center-col.mode-vc .input-block { max-width: min(100%, clamp(260px, 44vmin, 480px)); padding: clamp(10px, 1vmin, 16px) clamp(10px, 1.2vmin, 22px); }
+        .center-col.mode-vc .custom-select { font-size: clamp(10px, 0.8vw, 14px); padding: clamp(8px, 0.7vw, 12px); }
+
+        .info-modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.66); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; z-index: 9999;
+        }
+        .info-modal-overlay.show { display: flex; animation: fadeIn 0.25s ease-out; }
+        @keyframes popIn { 0% { transform: scale(0.78) translateY(24px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+        .info-modal {
+            width: min(740px, 92vw); max-height: 80vh; overflow-y: auto; border-radius: 16px;
+            background: linear-gradient(180deg, #080909 0%, #111 100%); border: 2px solid #ff2b2b;
+            box-shadow: 0 0 30px rgba(255, 30, 30, 0.55), inset 0 0 14px rgba(255, 50, 50, 0.25);
+            padding: 20px 24px; color: #f2f2f2; animation: popIn 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .info-modal h3 { margin: 0 0 10px 0; color: #ff5f5f; text-shadow: 0 0 10px rgba(255, 50, 50, 0.7); }
+        .info-modal p, .info-modal li { font-family: var(--font-ui); font-size: 12px; line-height: 1.55; color: #d7d7d7; }
+        .info-modal .close-line { display: flex; justify-content: flex-end; }
+        .info-modal .close-btn { background: #2a0a0a; border: 1px solid #ff4949; color: #fff; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+        
+        .status-disconnected { border-color: #FF0000 !important; box-shadow: 0 0 10px rgba(255, 0, 0, 0.5) !important; }
+        .text-disconnected { color: #FF0000 !important; text-shadow: 0 0 10px rgba(255, 0, 0, 0.8) !important; }
+
+        .status-waiting { border-color: #FFA500 !important; box-shadow: 0 0 10px rgba(255, 165, 0, 0.5) !important; }
+        .text-waiting { color: #FFA500 !important; text-shadow: 0 0 10px rgba(255, 165, 0, 0.8) !important; }
+
+        .status-connecting { border-color: #FFA500 !important; box-shadow: 0 0 10px rgba(255, 165, 0, 0.5) !important; }
+        .text-connecting { color: #FFA500 !important; text-shadow: 0 0 10px rgba(255, 165, 0, 0.8) !important; }
+        
+        .status-searching { border-color: #FFFF00 !important; box-shadow: 0 0 10px rgba(255, 255, 0, 0.5) !important; }
+        .text-searching { color: #FFFF00 !important; text-shadow: 0 0 10px rgba(255, 255, 0, 0.8) !important; }
+        
+        .dots-span { position: absolute; left: 100%; top: 0; white-space: nowrap; margin-left: 2px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <button type="button" id="info_btn" class="top-icon-btn" onclick="openInfoModal()" title="INFO">i</button>
+        <div class="logo-box">
+            <img src="logo_eagle.png" alt="EAGLE" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick)" onerror="this.style.display='none'">
+            <img src="logo_czar.png" alt="CZAR" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick)" onerror="this.style.display='none'">
+        </div>
+
+        <div class="menu-holder">
+            <div class="menu-header">CHOOSE MODE</div>
+            <div class="category-title">NEKTO-VOICE</div>
+            <div class="btn-group-bg">
+                <button class="side-btn active" id="btn_vc" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick); setMode('MODE_VC')">AUDIO-routing (VC) 🔌</button>
+            </div>
+            <div class="category-title">NEKTO-CHAT</div>
+            <div class="btn-group-bg">
+                <button class="side-btn" id="btn_ch" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick); setMode('MODE_CHAT')">START CHAT LOOK 💬</button>
+            </div>
+            <div class="category-title" style="font-size: 14px; margin-top:10px;">SYSTEM</div>
+            <div class="btn-group-bg">
+                <button class="side-btn" onclick="initBrowsers()" style="text-align: center; border: 1px solid #555;" onmouseenter="playSnd(sndHover)">OPEN TWO BROWSER</button>
+                <button class="side-btn" onclick="openMixer()" style="text-align: center; border: 1px solid #770000; color: #ff3333;" onmouseenter="playSnd(sndHover)">МИКШЕР (Potato в фоне)</button>
+            </div>
+            
+            <div style="margin-top: 5px; width: 90%; display: flex; flex-direction: column; gap: 5px;">
+                <div style="font-size: 9px; color: #aaa; text-align: center; font-family: var(--font-ui);">ВЫВОД ЗВУКОВ ПАНЕЛИ:</div>
+                <select id="ui_audio_out" style="background: #111; color: #fff; border: 1px solid #444; padding: 5px; font-size: 9px; border-radius: 3px; font-family: var(--font-ui); cursor: pointer;" onchange="changeUISink(this.value)">
+                    <option value="default">Устройство по умолчанию</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="margin-top: auto; font-family: var(--font-term); font-size: 10px; color: #555;">WOYSKA-ME.NEKTO</div>
+    </div>
+
+    <div class="main-area">        
+            <div class="bg-shapes">
+            <div class="shape shape-tr"></div>
+            <div class="shape shape-bl"></div>
+        </div>
+
+        <div class="top-marquee">
+            IT`S WOYSKA-ME.NEKTO, CHOOSE METHOD OF CONNECT WHAT YOU PREFER, TYPE OF SPEAK AND ENJOY.<br>
+            YOU NEED SECOND BROWSER (OR INCOGNITO) TO CONNECT.
+        </div>
+
+        <div class="zones-wrapper">
+            <div class="settings-zone anim-fade zone-active" id="settings_zone">
+                <div class="settings-top-corner">
+                    <button type="button" id="mute_btn" class="top-icon-btn" onclick="toggleMute()" title="Mute UI Sounds">🔊</button>
+                </div>
+                <div class="target-col anim-left" id="col-1">
+                    <div class="target-col-fixed">
+                        <div class="chat-only-block" id="u1_topic_block">
+                            <div class="col-title">TOPIC:</div>
+                            <div class="opt-grid-vert topic-btn-stack" id="u1_topic">
+                                <button class="opt-btn active" onclick="sel('u1_topic', 'talk', this)">Общение</button>
+                                <button class="opt-btn" onclick="sel('u1_topic', 'flirt', this)">Флирт 18+</button>
+                                <button class="opt-btn" onclick="sel('u1_topic', 'role', this)">Ролка</button>
+                            </div>
+                        </div>
+                        <div class="col-title gender-section-title">1 GENDER:</div>
+                        <div class="opt-grid" id="u1_gender">
+                            <button class="opt-btn active btn-g-m" onclick="sel('u1_gender', 'M', this)">M</button>
+                            <button class="opt-btn btn-g-f" onclick="sel('u1_gender', 'F', this)">F</button>
+                            <button class="opt-btn ne-btn" onclick="sel('u1_gender', 'NE', this)">NE</button>
+                        </div>
+                    </div>
+                    <div class="target-col-scroll">
+                        <div id="u1_age_block">
+                            <div class="col-title">1 AGE:</div>
+                            <div class="opt-grid-vert" id="u1_age"></div>
+                        </div>
+                        <div id="u1_role_block" class="role-block-hidden">
+                            <div class="col-title">1 ROLE:</div>
+                            <div class="opt-grid-vert" id="u1_role">
+                                <button class="opt-btn active" onclick="sel('u1_role', 'search', this)">Ищу сюжет</button>
+                                <button class="opt-btn" onclick="sel('u1_role', 'offer', this)">Предлагаю сюжет</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="center-col anim-center mode-chat" id="col-center">
+                    <div class="status-display">
+                        <div class="avatar-wrap">
+                            <div class="avatar-num">1</div>
+                            <div class="avatar-circle status-disconnected" id="av_circle_1">
+                                <img src="1.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="avatar-placeholder" style="display:none;">?</div>
+                            </div>
+                            <div class="ind-status text-disconnected" id="ind_status_1" data-old="DISCONNECTED">
+                                <span style="position: relative;">
+                                    <span id="ind_base_1">DISCONNECTED</span><span id="ind_dots_1" class="dots-span"></span>
+                                </span>
+                            </div>
+                            <div class="typing-ind" id="typing_ind_1">Печатает...</div>
+                            <div class="ind-controls">
+                                <button class="ind-btn" onclick="stopSingle(1)" title="Сбросить вызов">⏸</button>
+                                <button class="ind-btn" onclick="skipSingle(1)" title="Скип и поиск нового">⏭</button>
+                            </div>
+                        </div>
+                        
+                        <div class="status-text" id="main_status">
+                            <span style="position: relative;">
+                                <span id="main_base">NO CALL</span><span id="main_dots" class="dots-span"></span>
+                            </span>
+                        </div>
+                        
+                        <div class="avatar-wrap">
+                            <div class="avatar-num">2</div>
+                            <div class="avatar-circle status-disconnected" id="av_circle_2">
+                                <img src="2.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="avatar-placeholder" style="display:none;">?</div>
+                            </div>
+                            <div class="ind-status text-disconnected" id="ind_status_2" data-old="DISCONNECTED">
+                                <span style="position: relative;">
+                                    <span id="ind_base_2">DISCONNECTED</span><span id="ind_dots_2" class="dots-span"></span>
+                                </span>
+                            </div>
+                            <div class="typing-ind" id="typing_ind_2">Печатает...</div>
+                            <div class="ind-controls">
+                                <button class="ind-btn" onclick="stopSingle(2)" title="Сбросить вызов">⏸</button>
+                                <button class="ind-btn" onclick="skipSingle(2)" title="Скип и поиск нового">⏭</button>
+                            </div>
+                        </div>
+                    </div>                    
+                    
+                    <!-- ДИНАМИЧЕСКИЕ КНОПКИ УПРАВЛЕНИЯ -->
+                    <div class="main-actions-row" id="main_actions_container">
+                        <button class="action-btn" id="btn_action" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick); startCall()">START AUDIO SEARCH</button>
+                        <button class="action-btn" id="btn_stop_both" style="display:none; background: var(--red-grad);" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick); endChat()">ОСТАНОВИТЬ ОБА</button>
+                        <button class="action-btn" id="btn_skip_both" style="display:none; background: linear-gradient(135deg, #005800, #003000); border-color:#00ff00;" onmouseenter="playSnd(sndHover)" onclick="playSnd(sndClick); nextTarget()">СКИПНУТЬ ОБА</button>
+                    </div>
+
+                    <button class="action-btn" id="btn_restore_chat" style="display:none; background: #111; border-color: #555; max-width: min(100%, clamp(260px, 42vmin, 380px)); width: 100%; box-sizing: border-box;" onmouseenter="playSnd(sndHover)" onclick="toggleChatWindow()">💬 РАЗВЕРНУТЬ ЧАТ</button>
+
+                    <div class="input-block" id="vc_inputs" style="display:none;" aria-hidden="true">
+                        <div class="input-label" style="color: #FFCC00;">1 BROWSER ROUTING</div>
+                        <div class="vc-row">
+                            <div class="custom-select-wrapper"><div class="custom-select">CHOOSE MIC</div><div class="custom-options"></div></div>
+                            <div class="custom-select-wrapper"><div class="custom-select">CHOOSE SPEAKER</div><div class="custom-options"></div></div>
+                        </div>
+                        <div class="input-label" style="margin-top: 10px; color: #FFCC00;">2 BROWSER ROUTING</div>
+                        <div class="vc-row">
+                            <div class="custom-select-wrapper"><div class="custom-select">CHOOSE MIC</div><div class="custom-options"></div></div>
+                            <div class="custom-select-wrapper"><div class="custom-select">CHOOSE SPEAKER</div><div class="custom-options"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="target-col anim-right" id="col-2">
+                    <div class="target-col-fixed">
+                        <div class="chat-only-block" id="u2_topic_block">
+                            <div class="col-title">TOPIC:</div>
+                            <div class="opt-grid-vert topic-btn-stack" id="u2_topic">
+                                <button class="opt-btn active" onclick="sel('u2_topic', 'talk', this)">Общение</button>
+                                <button class="opt-btn" onclick="sel('u2_topic', 'flirt', this)">Флирт 18+</button>
+                                <button class="opt-btn" onclick="sel('u2_topic', 'role', this)">Ролка</button>
+                            </div>
+                        </div>
+                        <div class="col-title gender-section-title">2 GENDER:</div>
+                        <div class="opt-grid" id="u2_gender">
+                            <button class="opt-btn btn-g-m" onclick="sel('u2_gender', 'M', this)">M</button>
+                            <button class="opt-btn active btn-g-f" onclick="sel('u2_gender', 'F', this)">F</button>
+                            <button class="opt-btn ne-btn" onclick="sel('u2_gender', 'NE', this)">NE</button>
+                        </div>
+                    </div>
+                    <div class="target-col-scroll">
+                        <div id="u2_age_block">
+                            <div class="col-title">2 AGE:</div>
+                            <div class="opt-grid-vert" id="u2_age"></div>
+                        </div>
+                        <div id="u2_role_block" class="role-block-hidden">
+                            <div class="col-title">2 ROLE:</div>
+                            <div class="opt-grid-vert" id="u2_role">
+                                <button class="opt-btn" onclick="sel('u2_role', 'search', this)">Ищу сюжет</button>
+                                <button class="opt-btn active" onclick="sel('u2_role', 'offer', this)">Предлагаю сюжет</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-zone zone-hidden" id="chat_zone">
+                <div class="chat-header">
+                    <span>LIVE CHAT MONITOR</span>
+                    <div>
+                        <button class="btn-save" style="margin-right: 10px; background: #222; border-color: #555;" onclick="toggleChatWindow()">▼ СВЕРНУТЬ ЧАТ</button>
+                        <button class="btn-save" onclick="saveLog()">[TXT] SAVE LOG</button>
+                    </div>
+                </div>
+                
+                <div class="chat-badges-container">
+                    <div class="user-badge u1" id="badge_u1">U1: M 18-24</div>
+                    <div class="user-badge u2" id="badge_u2">U2: F 25-32</div>
+                </div>
+                
+                <div class="chat-messages" id="chat_messages"></div>
+                
+                <div class="chat-direct-panel">
+                    <div class="macro-row">
+                        <button class="macro-btn" onclick="insertMacro('Привет')">[Привет]</button>
+                        <button class="macro-btn" onclick="insertMacro('М?')">[М?]</button>
+                        <button class="macro-btn" onclick="insertMacro('Ж?')">[Ж?]</button>
+                        <button class="macro-btn" onclick="insertMacro('Сколько лет?')">[Сколько лет?]</button>
+                    </div>
+                    <div class="direct-row">
+                        <input type="text" id="direct_input" class="direct-input" placeholder="Введите сообщение от Админа..." onkeypress="if(event.key === 'Enter') sendDirect(1)">
+                        <button class="btn-direct" onclick="sendDirect(1)">ОТПРАВИТЬ ЮЗЕРУ 1</button>
+                        <button class="btn-direct" onclick="sendDirect(2)">ОТПРАВИТЬ ЮЗЕРУ 2</button>
+                    </div>
+                </div>
+                
+                <div class="chat-footer">
+                    <div class="chat-btn-group">
+                        <button class="btn-next" onclick="nextTarget()">NEXT TARGET [Space]</button>
+                        <button class="btn-end-chat" onclick="endChat()">END CHAT [Esc]</button>
+                    </div>
+                    <div class="chat-footer-configs" id="chat_configs">YOUR CONFIGS:<br><br>1: <span id="cfg_1">MALE 18-24</span><br>2: <span id="cfg_2">FEMALE 25-32</span></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="console-container">
+            <div class="console-header">Monitor <span>(status console)</span></div>
+            <div class="console-area" id="console">
+                <div class="log-line"><span class="prompt">>>></span> System Ready. Waiting for connection...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="info_modal_overlay" class="info-modal-overlay" onclick="closeInfoModal(event)">
+        <div class="info-modal">
+            <div class="close-line"><button class="close-btn" onclick="closeInfoModal()">Закрыть</button></div>
+            <h3>INFO / HOW TO USE</h3>
+            <p>Этот режим не меняет базовую механику ввода, только расширяет логику поиска и синхронизацию фильтров.</p>
+            <ul>
+                <li>Для VoiceMeeter открывайте MIXER и настраивайте кабели: браузер 1 и браузер 2 на разные входы/шины.</li>
+                <li>В текстовом режиме доступны темы: Общение, Флирт 18+, Ролка — они меняют доступные пол/возраст/роль.</li>
+                <li>Шорткаты: <b>Space</b> — следующий собеседник, <b>Esc</b> — завершить чат.</li>
+                <li>Кнопки-макросы подставляют текст в поле ввода, но не отправляют автоматически.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'C')) || (e.ctrlKey && e.key === 'u')) {
+        e.preventDefault();
+    }
+});
+
+        let mainBaseText = "NO CALL";
+        let indBaseText = {1: "DISCONNECTED", 2: "DISCONNECTED"};
+
+        let dotCount = 0;
+        setInterval(() => {
+            dotCount = (dotCount + 1) % 4;
+            let dots = ".".repeat(dotCount);
+            
+            let md = document.getElementById('main_dots');
+            if (md) {
+                md.innerText =["CONNECTING", "SEARCHING", "WAITING", "STARTING..."].includes(mainBaseText) ? dots : "";
+            }
+            
+            [1, 2].forEach(id => {
+                let idots = document.getElementById(`ind_dots_${id}`);
+                if (idots) {
+                    if (["CONNECTING", "SEARCHING", "WAITING"].includes(indBaseText[id])) {
+                        idots.innerText = dots;
+                    } else {
+                        idots.innerText = "";
+                    }
+                }
+            });
+        }, 500);
+
+        let currentMode = 'MODE_VC';
+        let config = {
+            u1_topic: 'talk', u2_topic: 'talk',
+            u1_gender: 'M', u2_gender: 'F',
+            u1_age: '18-21', u2_age: '18-21',
+            u1_role: 'search', u2_role: 'offer'
+        };
+        let browsersReady = false; 
+        let isMuted = false;
+        let isChatMinimized = false;
+
+        const sndHover = new Audio('ui_hover.mp3'); 
+        const sndClick = new Audio('ui_click.mp3'); 
+        const sndConnect = new Audio('ui_connect.mp3'); 
+        const sndDisconnect = new Audio('ui_disconnect.mp3'); 
+        const sndMsg = new Audio('ui_msg.mp3'); 
+        
+        let volumes = { hover: 0.15, click: 0.3, connect: 0.5, disconnect: 0.5, msg: 0.4 };
+
+        function updateVolumes() {
+            sndHover.volume = isMuted ? 0 : volumes.hover;
+            sndClick.volume = isMuted ? 0 : volumes.click;
+            sndConnect.volume = isMuted ? 0 : volumes.connect;
+            sndDisconnect.volume = isMuted ? 0 : volumes.disconnect;
+            sndMsg.volume = isMuted ? 0 : volumes.msg;
+        }
+        updateVolumes();
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('mute_btn').innerText = isMuted ? '🔇' : '🔊';
+            updateVolumes();
+        }
+
+        function playSnd(audioObj) {
+            if(isMuted) return;
+            let clone = audioObj.cloneNode();
+            clone.volume = audioObj.volume;
+            clone.play().catch(e => { console.log("Sound block:", e); }); 
+        }
+        
+        let printedGuides = new Set();
+        let typingTimers = {};
+
+        const AGE_PRESETS = {
+            talk:[{v: '<17', t: '<17'}, {v: '18-21', t: '18-21'}, {v: '22-25', t: '22-25'}, {v: '26-35', t: '26-35'}, {v: '>36', t: '>36'}],
+            flirt:[{v: '18-25', t: '18-25'}, {v: '26-35', t: '26-35'}, {v: '>36', t: '>36'}]
+        };
+        const VC_AGE_PRESET =[
+            {v: '<17', t: '<17'}, {v: '18-24', t: '18-24'}, {v: '25-32', t: '25-32'}, {v: '>33', t: '>33'}
+        ];
+
+        function renderVcAges() {
+            [1, 2].forEach((side) => {
+                const wrap = document.getElementById(`u${side}_age`);
+                const key = `u${side}_age`;
+                wrap.innerHTML = '';
+                if (!VC_AGE_PRESET.some((a) => a.v === config[key])) {
+                    config[key] = '18-24';
+                }
+                VC_AGE_PRESET.forEach((a) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn' + (config[key] === a.v ? ' active' : '');
+                    btn.innerText = a.t;
+                    btn.setAttribute('onclick', `sel('u${side}_age', '${a.v}', this)`);
+                    wrap.appendChild(btn);
+                });
+            });
+            document.getElementById('u1_age_block').classList.remove('age-block-hidden');
+            document.getElementById('u2_age_block').classList.remove('age-block-hidden');
+        }
+
+        function setFilterModeForUi(isVc) {
+            document.querySelectorAll('.chat-only-block').forEach((el) => {
+                el.style.display = isVc ? 'none' : '';
+            });
+            document.getElementById('u1_role_block').classList.add('role-block-hidden');
+            document.getElementById('u2_role_block').classList.add('role-block-hidden');
+            document.querySelectorAll('.ne-btn').forEach((btn) => btn.classList.remove('ne-hidden'));
+            document.getElementById('u1_gender').classList.remove('gender-pair-only');
+            document.getElementById('u2_gender').classList.remove('gender-pair-only');
+            if (isVc) {
+                renderVcAges();
+            } else {
+                applyTopicRules('1');
+            }
+        }
+
+        function updateGenderGridLayout() {
+            if (currentMode !== 'MODE_CHAT') return;
+            const pairOnly = config.u1_topic !== 'talk';
+            document.getElementById('u1_gender').classList.toggle('gender-pair-only', pairOnly);
+            document.getElementById('u2_gender').classList.toggle('gender-pair-only', pairOnly);
+        }
+
+        function forceActive(groupId, value) {
+            const root = document.getElementById(groupId);
+            if (!root) return;
+            const btns = root.querySelectorAll('.opt-btn');
+            btns.forEach((b) => b.classList.remove('active'));
+            const target = Array.from(btns).find((b) => b.getAttribute('onclick')?.includes(`'${value}'`));
+            if (target) target.classList.add('active');
+        }
+
+        function renderAges(side) {
+            const topic = config[`u${side}_topic`];
+            const ageWrap = document.getElementById(`u${side}_age`);
+            ageWrap.innerHTML = '';
+            const preset = topic === 'flirt' ? AGE_PRESETS.flirt : AGE_PRESETS.talk;
+            if (!preset.some((a) => a.v === config[`u${side}_age`])) config[`u${side}_age`] = preset[0].v;
+            preset.forEach((a) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn' + (config[`u${side}_age`] === a.v ? ' active' : '');
+                btn.innerText = a.t;
+                btn.setAttribute('onclick', `sel('u${side}_age', '${a.v}', this)`);
+                ageWrap.appendChild(btn);
+            });
+        }
+
+        function applyTopicRules(sourceSide = null) {
+            if (currentMode !== 'MODE_CHAT') return;
+            const topic = sourceSide ? config[`u${sourceSide}_topic`] : config.u1_topic;
+            config.u1_topic = topic;
+            config.u2_topic = topic;
+            forceActive('u1_topic', topic);
+            forceActive('u2_topic', topic);
+
+            const neBtns = document.querySelectorAll('.ne-btn');
+            const isStrict = topic !== 'talk';
+            neBtns.forEach((btn) => btn.classList.toggle('ne-hidden', isStrict));
+
+            document.getElementById('u1_age_block').classList.toggle('age-block-hidden', topic === 'role');
+            document.getElementById('u2_age_block').classList.toggle('age-block-hidden', topic === 'role');
+            document.getElementById('u1_role_block').classList.toggle('role-block-hidden', topic !== 'role');
+            document.getElementById('u2_role_block').classList.toggle('role-block-hidden', topic !== 'role');
+
+            if (topic === 'role') {
+                if (config.u1_role === config.u2_role) config.u2_role = config.u1_role === 'search' ? 'offer' : 'search';
+                forceActive('u1_role', config.u1_role);
+                forceActive('u2_role', config.u2_role);
+            } else {
+                renderAges(1);
+                renderAges(2);
+            }
+
+            if (isStrict) {
+                if (config.u1_gender === 'NE') config.u1_gender = 'M';
+                if (config.u2_gender === 'NE') config.u2_gender = 'F';
+                config.u2_gender = config.u1_gender === 'M' ? 'F' : 'M';
+                forceActive('u1_gender', config.u1_gender);
+                forceActive('u2_gender', config.u2_gender);
+            }
+            updateGenderGridLayout();
+        }
+
+        function sel(group, val, btn) {
+            playSnd(sndClick); 
+            config[group] = val;
+            let btns = btn.parentElement.children;
+            for(let i=0; i<btns.length; i++) btns[i].classList.remove('active');
+            btn.classList.add('active');
+
+            if ((group === 'u1_topic' || group === 'u2_topic') && currentMode === 'MODE_CHAT') {
+                applyTopicRules(group[1]);
+            }
+            if ((group === 'u1_gender' || group === 'u2_gender') && currentMode === 'MODE_CHAT' && config.u1_topic !== 'talk') {
+                const side = group[1];
+                const other = side === '1' ? '2' : '1';
+                config[`u${other}_gender`] = val === 'M' ? 'F' : 'M';
+                forceActive(`u${other}_gender`, config[`u${other}_gender`]);
+            }
+            if (group === 'u1_role' || group === 'u2_role') {
+                if (currentMode === 'MODE_CHAT' && config.u1_topic === 'role') {
+                    const side = group[1];
+                    const other = side === '1' ? '2' : '1';
+                    config[`u${other}_role`] = val === 'search' ? 'offer' : 'search';
+                    forceActive(`u${other}_role`, config[`u${other}_role`]);
+                }
+            }
+        }
+
+        function insertMacro(text) {
+            const input = document.getElementById('direct_input');
+            const clean = input.value.trim();
+            input.value = clean ? `${clean} ${text}` : text;
+            input.focus();
+        }
+
+        function openInfoModal() {
+            document.getElementById('info_modal_overlay').classList.add('show');
+        }
+
+        function closeInfoModal(e) {
+            if (e && e.target && e.target.id !== 'info_modal_overlay') return;
+            document.getElementById('info_modal_overlay').classList.remove('show');
+        }
+
+        async function changeUISink(deviceId) {
+            try {
+                if (typeof sndConnect.setSinkId === 'function') {
+                    await sndHover.setSinkId(deviceId);
+                    await sndClick.setSinkId(deviceId);
+                    await sndConnect.setSinkId(deviceId);
+                    await sndDisconnect.setSinkId(deviceId);
+                    await sndMsg.setSinkId(deviceId);
+                    update_console("[SYS] Звуки интерфейса перенаправлены!", "#00FF00");
+                }
+            } catch (e) {
+                update_console("[WARN] Не удалось перенаправить звук: " + e.message, "#FFCC00");
+            }
+        }
+
+        function replayAnimations() {
+            let col1 = document.getElementById('col-1'); let colCenter = document.getElementById('col-center'); let col2 = document.getElementById('col-2');
+            col1.classList.remove('anim-left'); colCenter.classList.remove('anim-center'); col2.classList.remove('anim-right');
+            void col1.offsetWidth; 
+            col1.classList.add('anim-left'); colCenter.classList.add('anim-center'); col2.classList.add('anim-right');
+        }
+
+        function setMode(mode, force) {
+            if (!force && currentMode === mode) return;
+            currentMode = mode;
+            
+            document.getElementById('btn_vc').classList.remove('active');
+            document.getElementById('btn_ch').classList.remove('active');
+
+            let actionBtn = document.getElementById('btn_action');
+            let vcBlock = document.getElementById('vc_inputs');
+            let centerCol = document.getElementById('col-center'); 
+
+            replayAnimations();
+
+            vcBlock.style.display = 'none';
+            centerCol.classList.remove('mode-vc', 'mode-chat');
+
+            // Сбросим видимость кнопок "стоп оба/скип оба"
+            toggleMainButtons(false);
+
+            if(mode === 'MODE_VC') {
+                document.getElementById('btn_vc').classList.add('active');
+                vcBlock.style.display = 'none';
+                actionBtn.innerText = "START AUDIO SEARCH";
+                centerCol.classList.add('mode-chat');
+                setFilterModeForUi(true);
+                printModeGuide('VC');
+            } else if (mode === 'MODE_CHAT') {
+                document.getElementById('btn_ch').classList.add('active');
+                actionBtn.innerText = "START TEXT CHAT";
+                centerCol.classList.add('mode-chat'); 
+                setFilterModeForUi(false);
+                printModeGuide('CHAT');
+            }
+        }
+
+        function toggleChatWindow() {
+            playSnd(sndClick);
+            let chatZone = document.getElementById('chat_zone');
+            let settingsZone = document.getElementById('settings_zone');
+            let btnRestore = document.getElementById('btn_restore_chat');
+            let mainContainer = document.getElementById('main_actions_container');
+
+            if (!isChatMinimized) {
+                chatZone.classList.remove('zone-active');
+                chatZone.classList.add('zone-hidden');
+                
+                settingsZone.classList.remove('zone-hidden');
+                settingsZone.classList.add('zone-active');
+                
+                btnRestore.style.display = 'block';
+                mainContainer.style.display = 'none';
+                isChatMinimized = true;
+            } else {
+                settingsZone.classList.remove('zone-active');
+                settingsZone.classList.add('zone-hidden');
+                
+                chatZone.classList.remove('zone-hidden');
+                chatZone.classList.add('zone-active');
+                
+                btnRestore.style.display = 'none';
+                mainContainer.style.display = 'flex';
+                isChatMinimized = false;
+            }
+        }
+
+        function printModeGuide(type) {
+            if (printedGuides.has(type)) return; 
+            printedGuides.add(type);
+            let msg = "";
+            if(type === 'VC') {
+                msg = `<div style="padding: 10px; background: rgba(255, 204, 0, 0.1); border-left: 3px solid #FFCC00; margin-bottom: 5px; font-size: 13px;">
+                    <span style="color:#FFCC00; font-weight: bold; font-size: 15px;">=== РЕЖИМ: AUDIO-routing (VC) 🔌 ===</span><br>
+                    Кабели и шины настраивай в кнопке «МИКШЕР (Potato в фоне)» — здесь только поиск и статусы.</div>`;
+            } else if(type === 'CHAT') {
+                msg = `<div style="padding: 10px; background: rgba(0, 255, 0, 0.1); border-left: 3px solid #00FF00; margin-bottom: 5px; font-size: 13px;">
+                    <span style="color:#00FF00; font-weight: bold; font-size: 15px;">=== РЕЖИМ: START CHAT LOOK 💬 ===</span><br>
+                    Текстовый перехват без аудио.</div>`;
+            }
+            update_console_raw(msg);
+        }
+
+        function update_console_raw(htmlContent) {
+            let cons = document.getElementById('console');
+            let html = `<div class="log-line" style="animation: fadeLog 0.5s forwards;">${htmlContent}</div>`;
+            cons.innerHTML += html;
+            cons.scrollTop = cons.scrollHeight;
+        }
+
+        document.querySelectorAll('.custom-select').forEach(select => { select.addEventListener('click', function() { document.querySelectorAll('.custom-select').forEach(el => { if(el !== this) el.classList.remove('open'); }); this.classList.toggle('open'); }); });
+        document.addEventListener('click', function(e) { if(!e.target.closest('.custom-select-wrapper')) { document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('open')); } });
+
+        eel.expose(set_browsers_ready);
+        function set_browsers_ready() {
+            browsersReady = true;
+            update_console("Browsers initialized and ready for connection.");
+        }
+
+        function initBrowsers() {
+            if(typeof eel !== 'undefined' && eel.init_browsers_py) {
+                eel.init_browsers_py();
+            }
+        }
+
+        function openMixer() {
+            playSnd(sndClick);
+            if(typeof eel !== 'undefined' && eel.open_mixer_window_py) eel.open_mixer_window_py();
+        }
+
+        function startCall() {
+            if(!browsersReady) { update_console("[ERROR] You must OPEN TWO BROWSERS first!"); return; }
+
+            window.isSessionActive = true; 
+            
+            document.getElementById('ind_status_1').setAttribute('data-old', '');
+            document.getElementById('ind_status_2').setAttribute('data-old', '');
+
+            update_individual_status(1, "WAITING");
+            update_individual_status(2, "WAITING");
+
+            let f1, f2;
+            if (currentMode === 'MODE_CHAT') {
+                applyTopicRules('1');
+                f1 = { topic: config.u1_topic, gender: config.u1_gender, target_gender: config.u2_gender, age: config.u1_age, role: config.u1_role };
+                f2 = { topic: config.u2_topic, gender: config.u2_gender, target_gender: config.u1_gender, age: config.u2_age, role: config.u2_role };
+            } else {
+                f1 = { gender: config.u1_gender, age: config.u1_age };
+                f2 = { gender: config.u2_gender, age: config.u2_age };
+            }
+            
+            let selects = document.querySelectorAll('.custom-select');
+            let mic1 = selects[0].dataset.fullLabel || ""; let spk1 = selects[1].dataset.fullLabel || "";
+            let mic2 = selects[2].dataset.fullLabel || ""; let spk2 = selects[3].dataset.fullLabel || "";
+            
+            if(currentMode === 'MODE_CHAT') {
+                document.getElementById('settings_zone').classList.remove('zone-active');
+                document.getElementById('settings_zone').classList.add('zone-hidden');
+                
+                document.getElementById('chat_zone').classList.remove('zone-hidden');
+                document.getElementById('chat_zone').classList.add('zone-active');
+                
+                document.getElementById('btn_restore_chat').style.display = 'none';
+                document.getElementById('main_actions_container').style.display = 'flex';
+                isChatMinimized = false;
+                
+                const roleName = (r) => r === 'search' ? 'Ищу сюжет' : 'Предлагаю сюжет';
+                const text1 = f1.topic === 'role' ? `${f1.gender} / ${roleName(f1.role)}` : `${f1.gender} ${f1.age}`;
+                const text2 = f2.topic === 'role' ? `${f2.gender} / ${roleName(f2.role)}` : `${f2.gender} ${f2.age}`;
+                
+                document.getElementById('cfg_1').innerText = text1;
+                document.getElementById('cfg_2').innerText = text2;
+                document.getElementById('badge_u1').innerText = `U1 TARGET: ${text1}`;
+                document.getElementById('badge_u2').innerText = `U2 TARGET: ${text2}`;
+                
+                document.getElementById('chat_messages').innerHTML = '';
+            }
+
+            if(typeof eel !== 'undefined' && eel.start_hijack_py) {
+                eel.start_hijack_py(currentMode, f1, f2, mic1, spk1, mic2, spk2);
+            }
+        }
+
+        function nextTarget() {
+            playSnd(sndClick);
+            document.getElementById('chat_messages').innerHTML = '';
+            update_console("[SYS] Переключаю на следующих...");
+            if(typeof eel !== 'undefined' && eel.next_target_py) {
+                eel.next_target_py();
+            }
+        }
+
+        function endChat() {
+            playSnd(sndClick);
+            window.isSessionActive = false;
+
+            document.getElementById('chat_zone').classList.remove('zone-active');
+            document.getElementById('chat_zone').classList.add('zone-hidden');
+            
+            document.getElementById('settings_zone').classList.remove('zone-hidden');
+            document.getElementById('settings_zone').classList.add('zone-active');
+            
+            document.getElementById('btn_restore_chat').style.display = 'none';
+            document.getElementById('main_actions_container').style.display = 'flex';
+            isChatMinimized = false;
+
+            update_individual_status(1, "DISCONNECTED");
+            update_individual_status(2, "DISCONNECTED");
+
+            update_console("[SYS] Session Closed. Returned to Settings.");
+            if(typeof eel !== 'undefined' && eel.end_call_py) {
+                eel.end_call_py();
+            }
+        }
+
+        function stopSingle(id) {
+            playSnd(sndClick);
+            if(typeof eel !== 'undefined' && eel.stop_target_single_py) eel.stop_target_single_py(id);
+        }
+
+        function skipSingle(id) {
+            playSnd(sndClick);
+            if(typeof eel !== 'undefined' && eel.next_target_single_py) eel.next_target_single_py(id);
+        }
+
+        function sendDirect(targetId) {
+            let input = document.getElementById('direct_input');
+            let text = input.value.trim();
+            if(!text) return;
+            
+            playSnd(sndClick);
+            input.value = '';
+            
+            input.blur(); 
+            if(document.activeElement) document.activeElement.blur();
+            
+            if(typeof eel !== 'undefined' && eel.send_direct_py) {
+                eel.send_direct_py(targetId, text);
+            }
+        }
+
+        function saveLog() {
+            playSnd(sndClick);
+            let chatBox = document.getElementById('chat_messages');
+            let textToSave = "--- WOYSKA CHAT LOG ---\n\n";
+            
+            let messages = chatBox.querySelectorAll('.msg-row');
+            messages.forEach(row => {
+                let isLeft = row.classList.contains('left');
+                let isAdmin = row.classList.contains('admin');
+                
+                let box = row.querySelector('.msg-box').cloneNode(true);
+                let timeSpan = box.querySelector('.msg-time');
+                let timeTxt = timeSpan ? timeSpan.innerText : "";
+                if (timeSpan) timeSpan.remove(); 
+                
+                let txt = box.innerText.replace('>>> ТОЛЬКО ДЛЯ U1', '').replace('>>> ТОЛЬКО ДЛЯ U2', '').trim();
+                
+                if (isAdmin) textToSave += `[${timeTxt}] [ADMIN]: ${txt}\n`;
+                else if (isLeft) textToSave += `[${timeTxt}] [USER 1]: ${txt}\n`;
+                else textToSave += `[${timeTxt}] [USER 2]: ${txt}\n`;
+            });
+            
+            let blob = new Blob([textToSave], { type: "text/plain;charset=utf-8" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `chat_log_${new Date().getTime()}.txt`;
+            link.click();
+            update_console("[SYS] Лог чата сохранен.");
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; 
+            if (e.code === 'Space') {
+                e.preventDefault(); 
+                if(document.activeElement) document.activeElement.blur();
+                if(document.getElementById('chat_zone').classList.contains('zone-active')) nextTarget();
+            }
+            if (e.code === 'Escape') {
+                if(document.getElementById('chat_zone').classList.contains('zone-active')) endChat();
+            }
+        });
+
+        eel.expose(update_console);
+        function update_console(text, color = "#ff3333") {
+            let safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            let cons = document.getElementById('console');
+            let shadow = color === "#ff3333" ? "var(--text-neon-red)" : `0 0 10px ${color}`;
+            
+            let html = `<div class="log-line" style="color: ${color}; text-shadow: ${shadow};"><span class="prompt" style="color: ${color}; text-shadow: ${shadow};">&gt;&gt;&gt;</span> ${safeText}</div>`;
+            cons.innerHTML += html;
+            cons.scrollTop = cons.scrollHeight;
+        }
+
+        eel.expose(update_status);
+        function update_status(text, color) {
+            let baseText = text.replace(/\.+$/, "");
+            mainBaseText = baseText; 
+
+            let st = document.getElementById('main_status');
+            let baseSpan = document.getElementById('main_base');
+            if (!st || !baseSpan) return;
+
+            baseSpan.innerText = baseText; 
+            st.style.color = color;
+            st.style.textShadow = `0 0 10px ${color}`;
+        }
+
+        // Общая логика статусов для управления динамическими кнопками
+        function checkOverallStatus() {
+            if (!window.isSessionActive) {
+                update_status("NO CALL", "#FF0000");
+                toggleMainButtons(false);
+                return;
+            }
+
+            let s1 = indBaseText[1];
+            let s2 = indBaseText[2];
+            let isAnyConnected = (s1 === "CONNECTED" || s2 === "CONNECTED");
+
+            if (s1 === "CONNECTED" && s2 === "CONNECTED") {
+                update_status("CONNECTED", "#00FF00"); 
+            } else if ((s1 === "CONNECTED" && (s2 === "SEARCHING" || s2 === "WAITING")) || 
+                     (s2 === "CONNECTED" && (s1 === "SEARCHING" || s1 === "WAITING"))) {
+                update_status("HOLDING 1, ROUTING 2...", "#00FFCC");
+            } else if (s1 === "SEARCHING" || s2 === "SEARCHING") {
+                update_status("SEARCHING", "#FFFF00"); 
+            } else if (s1 === "WAITING" && s2 === "WAITING") {
+                update_status("STARTING...", "#FFA500");
+            } else if (s1 === "DISCONNECTED" && s2 === "DISCONNECTED") {
+                update_status("DISCONNECTED", "#FF0000"); 
+            } else {
+                update_status("CONNECTING...", "#FFA500"); 
+            }
+
+            toggleMainButtons(isAnyConnected);
+        }
+
+        // Переключение видимости центральных кнопок
+        function toggleMainButtons(isAnyConnected) {
+            if (currentMode === 'MODE_VC' && isAnyConnected) {
+                document.getElementById('btn_action').style.display = 'none';
+                document.getElementById('btn_stop_both').style.display = 'block';
+                document.getElementById('btn_skip_both').style.display = 'block';
+            } else {
+                document.getElementById('btn_action').style.display = 'block';
+                document.getElementById('btn_stop_both').style.display = 'none';
+                document.getElementById('btn_skip_both').style.display = 'none';
+            }
+        }
+
+        eel.expose(update_individual_status);
+        function update_individual_status(sender, statusText) {
+            let baseText = statusText.replace(/\.+$/, ""); 
+
+            if (!window.isSessionActive) {
+                baseText = "DISCONNECTED";
+            }
+
+            indBaseText[sender] = baseText; 
+            
+            let stLabel = document.getElementById(`ind_status_${sender}`);
+            let baseSpan = document.getElementById(`ind_base_${sender}`);
+            let avCircle = document.getElementById(`av_circle_${sender}`);
+            if(!stLabel || !avCircle || !baseSpan) return;
+
+            let oldBase = stLabel.getAttribute('data-old') || "";
+            if (oldBase === baseText) return; 
+            stLabel.setAttribute('data-old', baseText);
+
+            baseSpan.innerText = baseText;
+            
+            avCircle.classList.remove('connected', 'connected-pulse', 'status-disconnected', 'status-waiting', 'status-connecting', 'status-searching');
+            stLabel.classList.remove('text-disconnected', 'text-waiting', 'text-connecting', 'text-searching');
+            stLabel.style.color = "";
+            stLabel.style.textShadow = "";
+
+            if(baseText === "CONNECTED") {
+                stLabel.style.color = "#00FF00";
+                stLabel.style.textShadow = "0 0 10px #00FF00";
+                avCircle.classList.add('connected', 'connected-pulse');
+                playSnd(sndConnect);
+            }
+            else if(baseText === "DISCONNECTED") {
+                avCircle.classList.add('status-disconnected');
+                stLabel.classList.add('text-disconnected');
+                if (oldBase === "CONNECTED") playSnd(sndDisconnect);
+            }
+            else if(baseText === "WAITING") {
+                avCircle.classList.add('status-waiting');
+                stLabel.classList.add('text-waiting');
+            }
+            else if(baseText === "SEARCHING") {
+                avCircle.classList.add('status-searching'); 
+                stLabel.classList.add('text-searching');
+            }
+            
+            checkOverallStatus(); 
+        }
+
+        eel.expose(show_typing);
+        function show_typing(sender) {
+            let typLabel = document.getElementById(`typing_ind_${sender}`);
+            if(typLabel) {
+                typLabel.style.opacity = 1;
+                clearTimeout(typingTimers[sender]);
+                typingTimers[sender] = setTimeout(() => { typLabel.style.opacity = 0; }, 2500);
+            }
+        }
+
+        eel.expose(add_chat_bubble);
+        function add_chat_bubble(sender, text) {
+            let chatBox = document.getElementById('chat_messages');
+            let safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            
+            let now = new Date();
+            let hh = String(now.getHours()).padStart(2, '0');
+            let mm = String(now.getMinutes()).padStart(2, '0');
+            let timeStr = `${hh}:${mm}`;
+
+            if(typeof sender === 'string' && sender.startsWith('ADMIN')) {
+                let targetId = sender.split('_')[2]; 
+                
+                let alignClass = targetId === '1' ? 'right' : 'left'; 
+                let directionText = targetId === '1' ? ">>> ТОЛЬКО ДЛЯ U1" : ">>> ТОЛЬКО ДЛЯ U2";
+                
+                let html = `
+                    <div class="msg-row ${alignClass} admin">
+                        <img src="3.png" class="msg-avatar" onerror="this.style.display='none';">
+                        <div class="msg-box">
+                            <div style="font-size: 10px; font-weight: bold; color: #ff00ff; margin-bottom: 5px;">${directionText}</div>
+                            ${safeText}
+                            <span class="msg-time" style="font-size: 10px; color: rgba(255, 51, 51, 0.6); margin-left: 10px; float: right; margin-top: 4px;">${timeStr}</span>
+                        </div>
+                    </div>
+                `;
+                chatBox.innerHTML += html;
+                chatBox.scrollTop = chatBox.scrollHeight;
+                playSnd(sndMsg);
+                return;
+            }
+
+            let isUser1 = sender === 1;
+            let avatarSrc = isUser1 ? '1.png' : '2.png';
+            let rowClass = isUser1 ? 'left' : 'right';
+            
+            let html = `
+                <div class="msg-row ${rowClass}">
+                    <img src="${avatarSrc}" class="msg-avatar" onerror="this.style.display='none';">
+                    <div class="msg-box">
+                        ${safeText}
+                        <span class="msg-time" style="font-size: 10px; color: rgba(255, 255, 255, 0.4); margin-left: 10px; float: right; margin-top: 4px;">${timeStr}</span>
+                    </div>
+                </div>
+            `;
+            
+            chatBox.innerHTML += html;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            update_console(`[User ${sender}]: ${text}`, '#ff3333');
+            
+            let typLabel = document.getElementById(`typing_ind_${sender}`);
+            if(typLabel) typLabel.style.opacity = 0;
+
+            playSnd(sndMsg); 
+        }
+
+        async function loadRealAudioDevices() {
+            try {
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                
+                const inputs = devices.filter(d => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+                const outputs = devices.filter(d => d.kind === 'audiooutput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+
+                function populateDropdown(selectorIndex, isOutput, list) {
+                    let container = document.querySelectorAll('.custom-options')[selectorIndex];
+                    if(!container) return;
+                    container.innerHTML = ''; 
+
+                    list.forEach(device => {
+                        if(device.label) {
+                            let div = document.createElement('div');
+                            div.className = 'custom-option';
+                            div.dataset.fullLabel = device.label; 
+                            
+                            div.innerText = device.label.replace(' (VB-Audio VoiceMeeter VAIO)', '').replace(' (Realtek(R) Audio)', '');
+                            div.onclick = function() {
+                                let selectBox = this.parentElement.previousElementSibling; 
+                                selectBox.innerText = this.innerText; 
+                                selectBox.dataset.fullLabel = this.dataset.fullLabel; 
+                                selectBox.classList.remove('open');
+                            };
+                            container.appendChild(div);
+                        }
+                    });
+                }
+
+                populateDropdown(0, false, inputs);
+                populateDropdown(1, true, outputs);
+                populateDropdown(2, false, inputs);
+                populateDropdown(3, true, outputs);
+
+                const uiSelect = document.getElementById('ui_audio_out');
+                outputs.forEach(device => {
+                    if(device.label) {
+                        let opt = document.createElement('option');
+                        opt.value = device.deviceId;
+                        opt.innerText = device.label.replace(' (VB-Audio VoiceMeeter VAIO)', '').replace(' (Realtek(R) Audio)', '');
+                        uiSelect.appendChild(opt);
+                    }
+                });
+                update_console("[SYS] Аудио-устройства ПК успешно загружены.");
+            } catch (e) {
+                update_console("[WARN] Не удалось загрузить устройства. Выдайте разрешение браузеру.");
+            }
+        }
+
+        window.onload = () => {
+            setMode('MODE_VC', true);
+            setTimeout(loadRealAudioDevices, 1000);
+        };
+    </script>
+</body>
+</html>

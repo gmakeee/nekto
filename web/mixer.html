@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta name="theme-color" content="#191919">
+    <link rel="icon" type="image/x-icon" href="logo_eagle-_2_.ico">
+    <meta charset="UTF-8">
+    <title>VOICEMEETER WOYSKA-ME.NEKTO</title>
+    <script type="text/javascript" src="/eel.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html { color-scheme: dark; }
+        :root {
+            --bg: #050505;
+            --panel: #0e0e0e;
+            --panel2: #121212;
+            --line: #2a2a2a;
+            --red: #ff0000;
+            --red-dim: #8a0000;
+            --text: #e8e8e8;
+            --muted: #6a6a6a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: #0a0a0a;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 0, 0, 0.12), transparent),
+                linear-gradient(180deg, #121212 0%, #050505 100%);
+            color: var(--text);
+            font-family: 'Montserrat', 'Inter', sans-serif;
+            user-select: none;
+            overflow-x: hidden;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mixer-shell {
+            width: min(1100px, 96vw);
+            max-width: 1100px;
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: min(100vh, 900px);
+            background-color: #0a0a0a;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 22px 8px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .a1-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: var(--red);
+            text-shadow: 0 0 12px rgba(255, 0, 0, 0.45);
+        }
+
+        .device-select {
+            background: transparent;
+            color: #bbb;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: inherit;
+            padding: 6px 28px 6px 10px;
+            cursor: pointer;
+            max-width: 100%;
+            width: 100%;
+            outline: none;
+        }
+
+        .device-select:focus { border-color: var(--red); }
+        .device-select option { background: #111; color: #eee; }
+
+        .strips-scroll {
+            flex: 1 1 auto;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            align-self: center;
+            width: 100%;
+            max-width: 1060px;
+            padding: 14px 6px 18px;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .strip {
+            flex: 0 0 182px;
+            width: 182px;
+            min-width: 182px;
+            max-width: 182px;
+            background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 10px 20px;
+        }
+
+        .strip:last-of-type { border-right: none; }
+
+        .strip-head-k {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .strip-title {
+            font-size: 20px;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .strip-title .accent { color: var(--red); text-shadow: 0 0 14px rgba(255, 0, 0, 0.5); }
+
+        .strip-sub {
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 16px;
+            min-height: 28px;
+            font-weight: 500;
+        }
+
+        /* Как на исходном макете: в ряд «Fader Gain» | фейдер | кнопки (без столбиков уровня). */
+        .strip-body {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            min-height: 380px;
+            max-height: calc(100vh - 200px);
+            min-width: 0;
+        }
+
+        .fader-label {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            color: #555;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            align-self: center;
+            flex: 0 0 auto;
+            padding-bottom: 8px;
+        }
+
+        .fader-container {
+            position: relative;
+            flex: 0 0 44px;
+            width: 44px;
+            height: 100%;
+            min-height: 320px;
+        }
+
+        .fader-track {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 100%;
+            background: #080808;
+            border-radius: 5px;
+            box-shadow:
+                inset 0 0 14px #000,
+                0 0 16px rgba(255, 0, 0, 0.15);
+            border: 1px solid #1a1a1a;
+        }
+
+        .fader-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            border-radius: 5px;
+            pointer-events: none;
+            background: linear-gradient(0deg, #300 0%, #c00 55%, #ff1a1a 100%);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.35);
+            opacity: 0.9;
+        }
+
+        .fader-thumb {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #3a3a3a, #151515);
+            border: 3px solid var(--red);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: grab;
+            z-index: 10;
+            box-shadow:
+                0 0 16px rgba(255, 0, 0, 0.45),
+                0 4px 12px rgba(0, 0, 0, 0.8);
+        }
+
+        .fader-thumb:active { cursor: grabbing; }
+
+        .vm-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 0 0 auto;
+            width: auto;
+            max-width: 118px;
+            align-self: flex-end;
+            margin-bottom: 2px;
+        }
+
+        .vm-btn {
+            width: 100%;
+            min-width: 0;
+            padding: 6px 4px;
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: 0.18s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .vm-btn:hover {
+            border-color: #444;
+            color: #aaa;
+        }
+
+        .vm-btn .arr { font-size: 7px; opacity: 0.4; }
+
+        .vm-btn.active {
+            color: #fff;
+            border-color: var(--red);
+            background: linear-gradient(180deg, #3a0000 0%, #1a0000 100%);
+            box-shadow: 0 0 14px rgba(255, 0, 0, 0.35);
+        }
+
+        .vm-btn.active .arr {
+            color: var(--red);
+            opacity: 1;
+            text-shadow: 0 0 8px var(--red);
+        }
+
+        .out-strip {
+            flex: 0 0 142px;
+            width: 142px;
+            min-width: 142px;
+            max-width: 142px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #080808 100%);
+        }
+
+        .out-strip .strip-title { font-size: 28px; }
+
+        .out-strip .strip-body {
+            min-height: 340px;
+            max-height: calc(100vh - 220px);
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .strip-out-only .vm-buttons { display: none; }
+
+        .top-input-bar {
+            padding: 0 22px 4px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .device-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px 28px;
+            padding: 10px 0 12px;
+        }
+
+        .device-field {
+            flex: 1 1 300px;
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .lbl-in {
+            font-size: 11px;
+            font-weight: 700;
+            color: #ccc;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+<div class="mixer-shell">
+
+    <div class="app-header">
+        <div class="brand">VOICEMEETER WOYSKA-ME.NEKTO</div>
+    </div>
+
+    <div class="top-input-bar">
+        <div class="device-row">
+            <div class="device-field">
+                <span class="lbl-in">Stereo Input</span>
+                <select class="device-select" id="sel_in" title="Имена из браузера = те же friendly-name, что отдаёт Windows для Chrome (WASAPI). Должны совпадать со списком устройств в Potato." onchange="setDevice(false, 0, this.value)">
+                    <option value="">Выберите устройство…</option>
+                </select>
+            </div>
+            <div class="device-field">
+                <span class="a1-label">A1 HARDWARE OUT</span>
+                <select class="device-select" id="sel_out" title="Та же строка, что в «Параметры Windows → Звук» — Voicemeeter сопоставляет WDM по полному имени (включая текст в скобках)." onchange="setDevice(true, 0, this.value)">
+                    <option value="">Выберите устройство…</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="strips-scroll">
+
+        <div class="strip">
+            <div class="strip-head-k">Hardware</div>
+            <div class="strip-title">MICRO</div>
+            <div class="strip-sub">Выберите устройство ввода для входа 1</div>
+            <div class="strip-body">
+                <div class="fader-label">Fader Gain</div>
+                <div class="fader-container" id="cont_0">
+                    <div class="fader-track"><div class="fader-fill" id="fill_0"></div></div>
+                    <div class="fader-thumb" id="thumb_0">0</div>
+                </div>
+                <div class="vm-buttons">
+                    <button type="button" class="vm-btn a1" id="btn_0_A1" onclick="toggleVM(0, 'A1', this)"><span class="arr">▶</span>A1 OUT</button>
+                    <button type="button" class="vm-btn b1" id="btn_0_B1" onclick="toggleVM(0, 'B1', this)"><span class="arr">▶</span>INPUT B1</button>
+                    <button type="button" class="vm-btn b2" id="btn_0_B2" onclick="toggleVM(0, 'B2', this)"><span class="arr">▶</span>AUX B2</button>
+                    <button type="button" class="vm-btn b3" id="btn_0_B3" onclick="toggleVM(0, 'B3', this)"><span class="arr">▶</span>VAIO3 B3</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="strip">
+            <div class="strip-head-k">Voicemeeter Input</div>
+            <div class="strip-title">BROWSER <span class="accent">ONE</span></div>
+            <div class="strip-sub">VAIO → кабель (браузер 1)</div>
+            <div class="strip-body">
+                <div class="fader-label">Fader Gain</div>
+                <div class="fader-container" id="cont_5">
+                    <div class="fader-track"><div class="fader-fill" id="fill_5"></div></div>
+                    <div class="fader-thumb" id="thumb_5">0</div>
+                </div>
+                <div class="vm-buttons">
+                    <button type="button" class="vm-btn a1" id="btn_5_A1" onclick="toggleVM(5, 'A1', this)"><span class="arr">▶</span>A1 OUT</button>
+                    <button type="button" class="vm-btn b1" id="btn_5_B1" onclick="toggleVM(5, 'B1', this)"><span class="arr">▶</span>INPUT B1</button>
+                    <button type="button" class="vm-btn b2" id="btn_5_B2" onclick="toggleVM(5, 'B2', this)"><span class="arr">▶</span>AUX B2</button>
+                    <button type="button" class="vm-btn b3" id="btn_5_B3" onclick="toggleVM(5, 'B3', this)"><span class="arr">▶</span>VAIO3 B3</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="strip">
+            <div class="strip-head-k">Voicemeeter AUX</div>
+            <div class="strip-title">BROWSER <span class="accent">TWO</span></div>
+            <div class="strip-sub">AUX → кабель (браузер 2)</div>
+            <div class="strip-body">
+                <div class="fader-label">Fader Gain</div>
+                <div class="fader-container" id="cont_6">
+                    <div class="fader-track"><div class="fader-fill" id="fill_6"></div></div>
+                    <div class="fader-thumb" id="thumb_6">0</div>
+                </div>
+                <div class="vm-buttons">
+                    <button type="button" class="vm-btn a1" id="btn_6_A1" onclick="toggleVM(6, 'A1', this)"><span class="arr">▶</span>A1 OUT</button>
+                    <button type="button" class="vm-btn b1" id="btn_6_B1" onclick="toggleVM(6, 'B1', this)"><span class="arr">▶</span>INPUT B1</button>
+                    <button type="button" class="vm-btn b2" id="btn_6_B2" onclick="toggleVM(6, 'B2', this)"><span class="arr">▶</span>AUX B2</button>
+                    <button type="button" class="vm-btn b3" id="btn_6_B3" onclick="toggleVM(6, 'B3', this)"><span class="arr">▶</span>VAIO3 B3</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="strip">
+            <div class="strip-head-k">Voicemeeter VAIO3</div>
+            <div class="strip-title">OPTIONAL</div>
+            <div class="strip-sub">Плееры / третий виртуальный вход</div>
+            <div class="strip-body">
+                <div class="fader-label">Fader Gain</div>
+                <div class="fader-container" id="cont_7">
+                    <div class="fader-track"><div class="fader-fill" id="fill_7"></div></div>
+                    <div class="fader-thumb" id="thumb_7">0</div>
+                </div>
+                <div class="vm-buttons">
+                    <button type="button" class="vm-btn a1" id="btn_7_A1" onclick="toggleVM(7, 'A1', this)"><span class="arr">▶</span>A1 OUT</button>
+                    <button type="button" class="vm-btn b1" id="btn_7_B1" onclick="toggleVM(7, 'B1', this)"><span class="arr">▶</span>INPUT B1</button>
+                    <button type="button" class="vm-btn b2" id="btn_7_B2" onclick="toggleVM(7, 'B2', this)"><span class="arr">▶</span>AUX B2</button>
+                    <button type="button" class="vm-btn b3" id="btn_7_B3" onclick="toggleVM(7, 'B3', this)"><span class="arr">▶</span>VAIO3 B3</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="strip out-strip strip-out-only">
+            <div class="strip-head-k">Master</div>
+            <div class="strip-title">A1</div>
+            <div class="strip-sub">OUT SOUND</div>
+            <div class="strip-body">
+                <div class="fader-label">Fader Gain</div>
+                <div class="fader-container" id="cont_out">
+                    <div class="fader-track"><div class="fader-fill" id="fill_out"></div></div>
+                    <div class="fader-thumb" id="thumb_out">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+        const sndClick = new Audio('ui_click.mp3');
+        sndClick.volume = 0.3;
+
+        const isDragging = { '0': false, '5': false, '6': false, '7': false, 'out': false };
+        const blockSync = {};
+        const lastEelCall = {}; // Для защиты от спама командами (троттлинг)
+
+        function setDevice(isBus, idx, name) {
+            if (!name) return;
+            if (typeof eel !== 'undefined') eel.set_vm_device_py(isBus, idx, name);
+        }
+
+        async function loadDevices() {
+            try {
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const selIn = document.getElementById('sel_in');
+                const selOut = document.getElementById('sel_out');
+                devices.forEach(d => {
+                    if (d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications') {
+                        const opt = document.createElement('option');
+                        opt.value = d.label; opt.innerText = d.label;
+                        selIn.appendChild(opt);
+                    }
+                    if (d.kind === 'audiooutput' && d.deviceId !== 'default' && d.deviceId !== 'communications') {
+                        const opt = document.createElement('option');
+                        opt.value = d.label; opt.innerText = d.label;
+                        selOut.appendChild(opt);
+                    }
+                });
+            } catch (e) { console.warn(e); }
+        }
+
+        function toggleVM(stripIdx, param, btnEl) {
+            const clone = sndClick.cloneNode();
+            clone.play().catch(() => {});
+            btnEl.classList.toggle('active');
+            const isActive = btnEl.classList.contains('active');
+            
+            // Фикс бага регистра: всегда блокируем по строчным буквам
+            const paramLower = param.toLowerCase();
+            blockSync[stripIdx + '_' + paramLower] = Date.now() + 850;
+            
+            if (typeof eel !== 'undefined') eel.update_vm_toggle_py(stripIdx, param.toUpperCase(), isActive);
+        }
+
+        function updateFaderVisuals(key, db) {
+            const container = document.getElementById('cont_' + key);
+            const thumb = document.getElementById('thumb_' + key);
+            const fill = document.getElementById('fill_' + key);
+            if (!container || !thumb || !fill) return;
+
+            const minDb = -60;
+            const maxDb = 12;
+            const trackH = container.getBoundingClientRect().height || 320;
+            const thumbH = thumb.offsetHeight;
+            const usableH = Math.max(1, trackH - thumbH);
+            let pct = (db - minDb) / (maxDb - minDb);
+            pct = Math.max(0, Math.min(1, pct));
+            const yBottom = pct * usableH;
+            thumb.style.bottom = yBottom + 'px';
+            fill.style.height = (yBottom + thumbH / 2) + 'px';
+
+            let dbDisplay = parseFloat(db).toFixed(0);
+            if (db > 0) dbDisplay = '+' + dbDisplay;
+            thumb.innerText = dbDisplay;
+        }
+
+        function initCustomFader(key, isOutputBus) {
+            const container = document.getElementById('cont_' + key);
+            const thumb = document.getElementById('thumb_' + key);
+            if (!container || !thumb) return;
+
+            const pythonStripIdx = isOutputBus ? 0 : parseInt(key, 10);
+            const minDb = -60;
+            const maxDb = 12;
+
+            function updateFromMouse(clientY) {
+                const rect = container.getBoundingClientRect();
+                const thumbH = thumb.offsetHeight;
+                const trackH = rect.height;
+                const usableH = Math.max(1, trackH - thumbH);
+                const yCenter = clientY - rect.top;
+                let pct = 1 - ((yCenter - thumbH / 2) / usableH);
+                pct = Math.max(0, Math.min(1, pct));
+                const db = minDb + pct * (maxDb - minDb);
+                
+                updateFaderVisuals(key, db);
+                blockSync['fader_' + key] = Date.now() + 900;
+                
+                // ТРОТТЛИНГ: Отправляем команды в Voicemeeter не чаще 10 раз в сек!
+                if (typeof eel !== 'undefined') {
+                    const now = Date.now();
+                    if (!lastEelCall[key] || now - lastEelCall[key] > 100) {
+                        eel.update_vm_slider_py(pythonStripIdx, db, isOutputBus);
+                        lastEelCall[key] = now;
+                    }
+                }
+            }
+
+            thumb.onmousedown = (e) => { isDragging[key] = true; e.preventDefault(); };
+            container.onmousedown = (e) => { isDragging[key] = true; updateFromMouse(e.clientY); };
+
+            window.addEventListener('mousemove', (e) => {
+                if (isDragging[key]) updateFromMouse(e.clientY);
+            });
+            window.addEventListener('mouseup', () => { 
+                if(isDragging[key]) {
+                    isDragging[key] = false; 
+                    blockSync['fader_' + key] = Date.now() + 900;
+                    
+                    // КОНТРОЛЬНЫЙ ВЫСТРЕЛ: Отправляем точное финальное значение при отпускании мыши
+                    if (typeof eel !== 'undefined') {
+                        const finalDb = parseFloat(thumb.innerText.replace('+', ''));
+                        if (!isNaN(finalDb)) {
+                            eel.update_vm_slider_py(pythonStripIdx, finalDb, isOutputBus);
+                        }
+                    }
+                }
+            });
+
+            updateFaderVisuals(key, 0);
+        }
+
+        function vmRouteOn(v) { return v === true || v === 1 || v === '1'; }
+
+        eel.expose(sync_vm_ui);
+        function sync_vm_ui(state) {
+            const map = { s0: '0', s5: '5', s6: '6', s7: '7', out: 'out' };
+            const now = Date.now();
+
+            for (const key in state) {
+                const stripKey = map[key];
+                if (!stripKey) continue;
+
+                const data = state[key];
+
+                if (!isDragging[stripKey] && data.g !== undefined) {
+                    if (!blockSync['fader_' + stripKey] || now > blockSync['fader_' + stripKey]) {
+                        updateFaderVisuals(stripKey, data.g);
+                    }
+                }
+                ['a1', 'b1', 'b2', 'b3'].forEach(param => {
+                    if (data[param] === undefined) return;
+                    const btn = document.getElementById('btn_' + stripKey + '_' + param.toUpperCase());
+                    if (!btn) return;
+                    
+                    // Фикс бага: проверяем по строчным буквам
+                    const lockKey = stripKey + '_' + param;
+                    if (!blockSync[lockKey] || now > blockSync[lockKey]) {
+                        if (vmRouteOn(data[param])) btn.classList.add('active');
+                        else btn.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+// ... твой остальной код ...
+        
+        window.onload = () => {
+            loadDevices();
+            initCustomFader('0', false); initCustomFader('5', false);
+            initCustomFader('6', false); initCustomFader('7', false);
+            initCustomFader('out', true);
+            if (typeof eel !== 'undefined' && eel.mixer_ready_sync_py) {
+                eel.mixer_ready_sync_py();
+            }
+        };
+
+        // --- ВОТ СЮДА ВСТАВЛЯЙ ЗАЩИТУ ---
+        // Отключаем правый клик мыши
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Отключаем F12 и Ctrl+Shift+I (DevTools)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'C')) || (e.ctrlKey && e.key === 'u')) {
+                e.preventDefault();
+            }
+        });
+        // --------------------------------
+
+</script>
+</body>
+</html>
